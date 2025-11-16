@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التعديل اليدوي - محرر الصور المتكامل</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #ffd93d;
+            --dark: #1a1a2e;
+            --light: #f7f7f7;
+            --success: #6bcf7f;
+            --warning: #ff9a3d;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark), #16213e);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .editor-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .preview-section {
+            flex: 2;
+            min-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .controls-group {
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+
+        .value-display {
+            display: inline-block;
+            margin-right: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, var(--dark), #2d3b5e);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .primary-btn {
+            background: linear-gradient(45deg, var(--primary), var(--warning));
+        }
+
+        .secondary-btn {
+            background: linear-gradient(45deg, var(--secondary), #2bcbba);
+        }
+
+        .success-btn {
+            background: linear-gradient(45deg, var(--success), #4cd964);
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #6c757d, #868e96);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--accent);
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: rgba(255, 217, 61, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 500px;
+            position: relative;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            cursor: crosshair;
+        }
+
+        .manual-controls {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .manual-tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .manual-tool {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .manual-tool:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .manual-tool.active {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        .tool-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .brush-controls,
+        .shape-controls {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .color-palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .color-option.active {
+            border-color: white;
+            transform: scale(1.2);
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            margin-top: 5px;
+        }
+
+        .download-section {
+            margin-top: 20px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, var(--success), #4cd964);
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .preview-section {
+                min-width: 100%;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .history-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .history-btn {
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-paint-brush"></i> التعديل اليدوي</h1>
+            <p class="tagline">أضف لمساتك الإبداعية يدوياً على الصور باستخدام أدوات الرسم والتعديل المتقدمة</p>
+        </header>
+
+        <div class="app-container">
+            <section class="editor-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <h3>انقر لتحميل صورة</h3>
+                    <p>أو اسحب وأفلت الصورة هنا</p>
+                    <input type="file" id="imageUpload" accept="image/*" class="hidden">
+                </div>
+
+                <div class="manual-controls">
+                    <h3>أدوات الرسم</h3>
+                    <div class="manual-tools">
+                        <div class="manual-tool active" data-tool="brush">
+                            <div class="tool-icon"><i class="fas fa-paint-brush"></i></div>
+                            <span>فرشاة</span>
+                        </div>
+                        <div class="manual-tool" data-tool="eraser">
+                            <div class="tool-icon"><i class="fas fa-eraser"></i></div>
+                            <span>ممحاة</span>
+                        </div>
+                        <div class="manual-tool" data-tool="text">
+                            <div class="tool-icon"><i class="fas fa-font"></i></div>
+                            <span>نص</span>
+                        </div>
+                        <div class="manual-tool" data-tool="shape">
+                            <div class="tool-icon"><i class="fas fa-square"></i></div>
+                            <span>أشكال</span>
+                        </div>
+                    </div>
+
+                    <div class="brush-controls" id="brushControls">
+                        <div class="control">
+                            <label for="brushSize">حجم الفرشاة <span class="value-display"
+                                    id="brushSizeValue">10px</span></label>
+                            <input type="range" id="brushSize" min="1" max="50" value="10">
+                        </div>
+
+                        <div class="control">
+                            <label>لون الفرشاة</label>
+                            <div class="color-palette">
+                                <div class="color-option active" style="background: #ff6b6b;" data-color="#ff6b6b">
+                                </div>
+                                <div class="color-option" style="background: #4ecdc4;" data-color="#4ecdc4"></div>
+                                <div class="color-option" style="background: #ffd93d;" data-color="#ffd93d"></div>
+                                <div class="color-option" style="background: #6bcf7f;" data-color="#6bcf7f"></div>
+                                <div class="color-option" style="background: #ffffff;" data-color="#ffffff"></div>
+                                <div class="color-option" style="background: #000000;" data-color="#000000"></div>
+                            </div>
+                            <input type="color" id="customColor" value="#ff6b6b" class="text-input">
+                        </div>
+
+                        <div class="control">
+                            <label for="brushOpacity">شفافية الفرشاة <span class="value-display"
+                                    id="brushOpacityValue">100%</span></label>
+                            <input type="range" id="brushOpacity" min="1" max="100" value="100">
+                        </div>
+                    </div>
+
+                    <div class="shape-controls" id="shapeControls" style="display: none;">
+                        <div class="control">
+                            <label>نوع الشكل</label>
+                            <div class="buttons">
+                                <button class="shape-type active" data-shape="rectangle"><i class="fas fa-square"></i>
+                                    مستطيل</button>
+                                <button class="shape-type" data-shape="circle"><i class="fas fa-circle"></i>
+                                    دائرة</button>
+                            </div>
+                        </div>
+
+                        <div class="control">
+                            <label for="shapeLineWidth">سمك الإطار <span class="value-display"
+                                    id="shapeLineWidthValue">3px</span></label>
+                            <input type="range" id="shapeLineWidth" min="1" max="20" value="3">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls-group">
+                    <h2><i class="fas fa-history"></i> التحكم في التاريخ</h2>
+                    <div class="history-controls">
+                        <button id="undoBtn" class="secondary-btn" disabled><i class="fas fa-undo"></i> تراجع</button>
+                        <button id="redoBtn" class="secondary-btn" disabled><i class="fas fa-redo"></i> إعادة</button>
+                        <button id="clearManualBtn" class="reset-btn"><i class="fas fa-trash"></i> مسح الكل</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="preview-section">
+                <h2><i class="fas fa-drafting-compass"></i> منطقة التعديل اليدوي</h2>
+                <div class="canvas-container">
+                    <canvas id="manualCanvas">
+                        المتصفح الخاص بك لا يدعم عنصر Canvas
+                    </canvas>
+                </div>
+
+                <div class="download-section">
+                    <button id="downloadManualBtn" class="download-btn" disabled><i class="fas fa-download"></i> تحميل
+                        الصورة بعد التعديل</button>
+                </div>
+            </section>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="index.html" class="nav-btn">
+                <i class="fas fa-home"></i>
+                الصفحة الرئيسية
+            </a>
+            <a href="editor.html" class="nav-btn">
+                <i class="fas fa-sliders-h"></i>
+                المحرر الأساسي
+            </a>
+            <a href="about.html" class="nav-btn">
+                <i class="fas fa-info-circle"></i>
+                من نحن
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // العناصر الأساسية
+        const imageUpload = document.getElementById('imageUpload');
+        const uploadArea = document.getElementById('uploadArea');
+        const manualCanvas = document.getElementById('manualCanvas');
+        const manualCtx = manualCanvas.getContext('2d');
+        const downloadManualBtn = document.getElementById('downloadManualBtn');
+
+        // متغيرات التعديل اليدوي
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let currentTool = 'brush';
+        let currentColor = '#ff6b6b';
+        let brushSize = 10;
+        let brushOpacity = 1;
+        let drawingHistory = [];
+        let historyStep = -1;
+        let currentImage = null;
+
+        // تحميل الصورة
+        uploadArea.addEventListener('click', () => imageUpload.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(255, 217, 61, 0.2)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.background = '';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = '';
+
+            if (e.dataTransfer.files.length) {
+                imageUpload.files = e.dataTransfer.files;
+                handleImageUpload(e.dataTransfer.files[0]);
+            }
+        });
+
+        imageUpload.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleImageUpload(e.target.files[0]);
+            }
+        });
+
+        function handleImageUpload(file) {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                currentImage = new Image();
+                currentImage.onload = function () {
+                    const maxWidth = 800;
+                    const maxHeight = 600;
+                    let { width, height } = calculateAspectRatio(
+                        currentImage.width,
+                        currentImage.height,
+                        maxWidth,
+                        maxHeight
+                    );
+
+                    manualCanvas.width = width;
+                    manualCanvas.height = height;
+
+                    manualCtx.drawImage(currentImage, 0, 0, width, height);
+                    downloadManualBtn.disabled = false;
+
+                    saveToHistory();
+                };
+                currentImage.src = e.target.result;
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function calculateAspectRatio(imgWidth, imgHeight, maxWidth, maxHeight) {
+            let ratio = Math.min(maxWidth / imgWidth, maxHeight / imgHeight);
+            return {
+                width: imgWidth * ratio,
+                height: imgHeight * ratio
+            };
+        }
+
+        // إعداد أدوات التعديل اليدوي
+        function setupManualEditing() {
+            // اختيار الأداة
+            document.querySelectorAll('.manual-tool').forEach(tool => {
+                tool.addEventListener('click', function () {
+                    document.querySelectorAll('.manual-tool').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTool = this.dataset.tool;
+
+                    document.getElementById('brushControls').style.display =
+                        (currentTool === 'brush' || currentTool === 'eraser') ? 'block' : 'none';
+                    document.getElementById('shapeControls').style.display =
+                        currentTool === 'shape' ? 'block' : 'none';
+                });
+            });
+
+            // اختيار اللون
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function () {
+                    document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    currentColor = this.dataset.color;
+                    document.getElementById('customColor').value = currentColor;
+                });
+            });
+
+            document.getElementById('customColor').addEventListener('input', function () {
+                currentColor = this.value;
+            });
+
+            document.getElementById('brushSize').addEventListener('input', function () {
+                brushSize = this.value;
+                document.getElementById('brushSizeValue').textContent = `${brushSize}px`;
+            });
+
+            document.getElementById('brushOpacity').addEventListener('input', function () {
+                brushOpacity = this.value / 100;
+                document.getElementById('brushOpacityValue').textContent = `${this.value}%`;
+            });
+
+            // أحداث Canvas
+            manualCanvas.addEventListener('mousedown', startDrawing);
+            manualCanvas.addEventListener('mousemove', draw);
+            manualCanvas.addEventListener('mouseup', stopDrawing);
+            manualCanvas.addEventListener('mouseout', stopDrawing);
+        }
+
+        function startDrawing(e) {
+            if (!currentImage) {
+                alert('يرجى تحميل صورة أولاً');
+                return;
+            }
+
+            isDrawing = true;
+            const rect = manualCanvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+
+            const rect = manualCanvas.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+
+            manualCtx.lineJoin = 'round';
+            manualCtx.lineCap = 'round';
+
+            if (currentTool === 'brush') {
+                manualCtx.globalAlpha = brushOpacity;
+                manualCtx.strokeStyle = currentColor;
+                manualCtx.lineWidth = brushSize;
+            } else if (currentTool === 'eraser') {
+                manualCtx.globalAlpha = 1;
+                manualCtx.strokeStyle = 'rgba(0,0,0,0)';
+                manualCtx.lineWidth = brushSize;
+                manualCtx.globalCompositeOperation = 'destination-out';
+            }
+
+            manualCtx.beginPath();
+            manualCtx.moveTo(lastX, lastY);
+            manualCtx.lineTo(currentX, currentY);
+            manualCtx.stroke();
+
+            lastX = currentX;
+            lastY = currentY;
+
+            manualCtx.globalAlpha = 1;
+            manualCtx.globalCompositeOperation = 'source-over';
+        }
+
+        function stopDrawing() {
+            if (isDrawing) {
+                isDrawing = false;
+                saveToHistory();
+            }
+        }
+
+        function saveToHistory() {
+            if (historyStep < drawingHistory.length - 1) {
+                drawingHistory = drawingHistory.slice(0, historyStep + 1);
+            }
+
+            drawingHistory.push(manualCanvas.toDataURL());
+            historyStep++;
+            updateUndoRedoButtons();
+        }
+
+        function updateUndoRedoButtons() {
+            document.getElementById('undoBtn').disabled = historyStep <= 0;
+            document.getElementById('redoBtn').disabled = historyStep >= drawingHistory.length - 1;
+        }
+
+        function undo() {
+            if (historyStep > 0) {
+                historyStep--;
+                const img = new Image();
+                img.onload = function () {
+                    manualCtx.clearRect(0, 0, manualCanvas.width, manualCanvas.height);
+                    manualCtx.drawImage(img, 0, 0);
+                };
+                img.src = drawingHistory[historyStep];
+                updateUndoRedoButtons();
+            }
+        }
+
+        function redo() {
+            if (historyStep < drawingHistory.length - 1) {
+                historyStep++;
+                const img = new Image();
+                img.onload = function () {
+                    manualCtx.clearRect(0, 0, manualCanvas.width, manualCanvas.height);
+                    manualCtx.drawImage(img, 0, 0);
+                };
+                img.src = drawingHistory[historyStep];
+                updateUndoRedoButtons();
+            }
+        }
+
+        function clearManualCanvas() {
+            manualCtx.clearRect(0, 0, manualCanvas.width, manualCanvas.height);
+            if (currentImage) {
+                manualCtx.drawImage(currentImage, 0, 0, manualCanvas.width, manualCanvas.height);
+            }
+            saveToHistory();
+        }
+
+        // تحميل الصورة المعدلة
+        downloadManualBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'صورة-معدلة-يدوياً.png';
+            link.href = manualCanvas.toDataURL('image/png');
+            link.click();
+        });
+
+        // إعداد الأزرار
+        document.getElementById('undoBtn').addEventListener('click', undo);
+        document.getElementById('redoBtn').addEventListener('click', redo);
+        document.getElementById('clearManualBtn').addEventListener('click', clearManualCanvas);
+
+        // التهيئة
+        setupManualEditing();
+        updateUndoRedoButtons();
+
+        // رسالة ترحيبية
+        setTimeout(() => {
+            if (!currentImage) {
+                alert("مرحبًا! لبدء التعديل اليدوي، قم بتحميل صورة بالنقر على منطقة التحميل.");
+            }
+        }, 1000);
+    </script>
+</body>
+
+</html>

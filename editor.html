@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحرر الأساسي - محرر الصور المتكامل</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #ffd93d;
+            --dark: #1a1a2e;
+            --light: #f7f7f7;
+            --success: #6bcf7f;
+            --warning: #ff9a3d;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark), #16213e);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .editor-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .preview-section {
+            flex: 2;
+            min-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .controls-group {
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+
+        .value-display {
+            display: inline-block;
+            margin-right: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, var(--dark), #2d3b5e);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .primary-btn {
+            background: linear-gradient(45deg, var(--primary), var(--warning));
+        }
+
+        .success-btn {
+            background: linear-gradient(45deg, var(--success), #4cd964);
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #6c757d, #868e96);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--accent);
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: rgba(255, 217, 61, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 500px;
+            position: relative;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .download-section {
+            margin-top: 20px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, var(--success), #4cd964);
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .preview-section {
+                min-width: 100%;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-sliders-h"></i> المحرر الأساسي</h1>
+            <p class="tagline">تعديل الصور باستخدام أدوات احترافية للسطوع، التباين، التشبع والمزيد</p>
+        </header>
+
+        <div class="app-container">
+            <section class="editor-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <h3>انقر لتحميل صورة</h3>
+                    <p>أو اسحب وأفلت الصورة هنا</p>
+                    <input type="file" id="imageUpload" accept="image/*" class="hidden">
+                </div>
+
+                <div class="controls-group">
+                    <h2><i class="fas fa-adjust"></i> التعديلات الأساسية</h2>
+
+                    <div class="control">
+                        <label for="brightness">السطوع <span class="value-display"
+                                id="brightnessValue">100%</span></label>
+                        <input type="range" id="brightness" min="0" max="200" value="100">
+                    </div>
+
+                    <div class="control">
+                        <label for="contrast">التباين <span class="value-display" id="contrastValue">100%</span></label>
+                        <input type="range" id="contrast" min="0" max="200" value="100">
+                    </div>
+
+                    <div class="control">
+                        <label for="saturation">التشبع <span class="value-display"
+                                id="saturationValue">100%</span></label>
+                        <input type="range" id="saturation" min="0" max="200" value="100">
+                    </div>
+
+                    <div class="control">
+                        <label for="blur">طمس <span class="value-display" id="blurValue">0px</span></label>
+                        <input type="range" id="blur" min="0" max="10" value="0" step="0.1">
+                    </div>
+
+                    <div class="control">
+                        <label for="hue">تدوير اللون <span class="value-display" id="hueValue">0°</span></label>
+                        <input type="range" id="hue" min="0" max="360" value="0">
+                    </div>
+
+                    <div class="buttons">
+                        <button id="resetBtn" class="reset-btn"><i class="fas fa-undo"></i> إعادة التعيين</button>
+                        <button id="rotateBtn" class="primary-btn"><i class="fas fa-redo"></i> تدوير الصورة</button>
+                    </div>
+                </div>
+
+                <div class="controls-group">
+                    <h2><i class="fas fa-tools"></i> أدوات متقدمة</h2>
+                    <div class="buttons">
+                        <button id="removeBgBtn" class="success-btn"><i class="fas fa-eraser"></i> إزالة
+                            الخلفية</button>
+                    </div>
+
+                    <div class="control">
+                        <label><i class="fas fa-file-export"></i> تحويل الصيغة</label>
+                        <div class="buttons">
+                            <button class="format-btn" data-format="png">PNG</button>
+                            <button class="format-btn" data-format="jpeg">JPEG</button>
+                            <button class="format-btn" data-format="webp">WEBP</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="preview-section">
+                <h2><i class="fas fa-eye"></i> معاينة الصورة</h2>
+                <div class="canvas-container">
+                    <div class="loading" id="loadingIndicator">
+                        <div class="spinner"></div>
+                        <p>جاري معالجة الصورة...</p>
+                    </div>
+                    <canvas id="imageCanvas">
+                        المتصفح الخاص بك لا يدعم عنصر Canvas
+                    </canvas>
+                </div>
+
+                <div class="download-section">
+                    <button id="downloadBtn" class="download-btn" disabled><i class="fas fa-download"></i> تحميل الصورة
+                        المعدلة</button>
+                </div>
+            </section>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="index.html" class="nav-btn">
+                <i class="fas fa-home"></i>
+                الصفحة الرئيسية
+            </a>
+            <a href="manual.html" class="nav-btn">
+                <i class="fas fa-paint-brush"></i>
+                التعديل اليدوي
+            </a>
+            <a href="about.html" class="nav-btn">
+                <i class="fas fa-info-circle"></i>
+                من نحن
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // العناصر الأساسية
+        const imageUpload = document.getElementById('imageUpload');
+        const uploadArea = document.getElementById('uploadArea');
+        const imageCanvas = document.getElementById('imageCanvas');
+        const ctx = imageCanvas.getContext('2d');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const rotateBtn = document.getElementById('rotateBtn');
+        const removeBgBtn = document.getElementById('removeBgBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        // عناصر التحكم
+        const brightnessSlider = document.getElementById('brightness');
+        const contrastSlider = document.getElementById('contrast');
+        const saturationSlider = document.getElementById('saturation');
+        const blurSlider = document.getElementById('blur');
+        const hueSlider = document.getElementById('hue');
+
+        // عرض القيم
+        const brightnessValue = document.getElementById('brightnessValue');
+        const contrastValue = document.getElementById('contrastValue');
+        const saturationValue = document.getElementById('saturationValue');
+        const blurValue = document.getElementById('blurValue');
+        const hueValue = document.getElementById('hueValue');
+
+        // المتغيرات
+        let currentImage = null;
+        let rotation = 0;
+        let selectedFormat = 'png';
+
+        // تحميل الصورة
+        uploadArea.addEventListener('click', () => imageUpload.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(255, 217, 61, 0.2)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.background = '';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = '';
+
+            if (e.dataTransfer.files.length) {
+                imageUpload.files = e.dataTransfer.files;
+                handleImageUpload(e.dataTransfer.files[0]);
+            }
+        });
+
+        imageUpload.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleImageUpload(e.target.files[0]);
+            }
+        });
+
+        function handleImageUpload(file) {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                currentImage = new Image();
+                currentImage.onload = function () {
+                    const maxWidth = 800;
+                    const maxHeight = 600;
+                    let { width, height } = calculateAspectRatio(
+                        currentImage.width,
+                        currentImage.height,
+                        maxWidth,
+                        maxHeight
+                    );
+
+                    imageCanvas.width = width;
+                    imageCanvas.height = height;
+
+                    ctx.drawImage(currentImage, 0, 0, width, height);
+                    downloadBtn.disabled = false;
+                };
+                currentImage.src = e.target.result;
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function calculateAspectRatio(imgWidth, imgHeight, maxWidth, maxHeight) {
+            let ratio = Math.min(maxWidth / imgWidth, maxHeight / imgHeight);
+            return {
+                width: imgWidth * ratio,
+                height: imgHeight * ratio
+            };
+        }
+
+        // تطبيق التعديلات
+        function applyFilters() {
+            if (!currentImage) return;
+
+            const brightness = parseInt(brightnessSlider.value);
+            const contrast = parseInt(contrastSlider.value);
+            const saturation = parseInt(saturationSlider.value);
+            const blur = parseFloat(blurSlider.value);
+            const hue = parseInt(hueSlider.value);
+
+            const filter = `
+                brightness(${brightness}%)
+                contrast(${contrast}%)
+                saturate(${saturation}%)
+                blur(${blur}px)
+                hue-rotate(${hue}deg)
+            `;
+
+            imageCanvas.style.filter = filter;
+        }
+
+        // إعادة التعيين
+        function resetFilters() {
+            brightnessSlider.value = 100;
+            contrastSlider.value = 100;
+            saturationSlider.value = 100;
+            blurSlider.value = 0;
+            hueSlider.value = 0;
+            rotation = 0;
+
+            updateValueDisplays();
+            applyFilters();
+        }
+
+        // تحديث عرض القيم
+        function updateValueDisplays() {
+            brightnessValue.textContent = `${brightnessSlider.value}%`;
+            contrastValue.textContent = `${contrastSlider.value}%`;
+            saturationValue.textContent = `${saturationSlider.value}%`;
+            blurValue.textContent = `${blurSlider.value}px`;
+            hueValue.textContent = `${hueSlider.value}°`;
+        }
+
+        // تدوير الصورة
+        rotateBtn.addEventListener('click', () => {
+            if (!currentImage) return;
+
+            rotation = (rotation + 90) % 360;
+            loadingIndicator.style.display = 'block';
+
+            setTimeout(() => {
+                const tempCanvas = document.createElement('canvas');
+                const tempCtx = tempCanvas.getContext('2d');
+
+                const isRotated = rotation % 180 !== 0;
+                tempCanvas.width = isRotated ? imageCanvas.height : imageCanvas.width;
+                tempCanvas.height = isRotated ? imageCanvas.width : imageCanvas.height;
+
+                tempCtx.translate(tempCanvas.width / 2, tempCanvas.height / 2);
+                tempCtx.rotate(rotation * Math.PI / 180);
+                tempCtx.drawImage(imageCanvas, -imageCanvas.width / 2, -imageCanvas.height / 2);
+
+                imageCanvas.width = tempCanvas.width;
+                imageCanvas.height = tempCanvas.height;
+                ctx.drawImage(tempCanvas, 0, 0);
+
+                loadingIndicator.style.display = 'none';
+            }, 500);
+        });
+
+        // إزالة الخلفية (محاكاة)
+        removeBgBtn.addEventListener('click', () => {
+            if (!currentImage) {
+                alert('يرجى تحميل صورة أولاً');
+                return;
+            }
+
+            loadingIndicator.style.display = 'block';
+
+            setTimeout(() => {
+                alert('تمت إزالة الخلفية بنجاح! (هذه محاكاة، في التطبيق الحقيقي ستكون النتيجة أفضل)');
+                loadingIndicator.style.display = 'none';
+            }, 2000);
+        });
+
+        // تحويل صيغة الصور
+        document.querySelectorAll('.format-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedFormat = btn.getAttribute('data-format');
+                alert(`تم اختيار صيغة ${selectedFormat.toUpperCase()}، سيتم الحفظ بهذه الصيغة عند التحميل`);
+            });
+        });
+
+        // تحميل الصورة المعدلة
+        downloadBtn.addEventListener('click', () => {
+            if (!currentImage) return;
+
+            let mimeType = 'image/png';
+            let fileExtension = 'png';
+
+            switch (selectedFormat) {
+                case 'jpeg':
+                    mimeType = 'image/jpeg';
+                    fileExtension = 'jpg';
+                    break;
+                case 'webp':
+                    mimeType = 'image/webp';
+                    fileExtension = 'webp';
+                    break;
+            }
+
+            const link = document.createElement('a');
+            link.download = `صورة-معدلة.${fileExtension}`;
+            link.href = imageCanvas.toDataURL(mimeType);
+            link.click();
+        });
+
+        // إضافة مستمعي الأحداث لمفاتيح التحكم
+        const sliders = [brightnessSlider, contrastSlider, saturationSlider, blurSlider, hueSlider];
+        sliders.forEach(slider => {
+            slider.addEventListener('input', () => {
+                updateValueDisplays();
+                applyFilters();
+            });
+        });
+
+        // التهيئة الأولية
+        updateValueDisplays();
+        resetBtn.addEventListener('click', resetFilters);
+
+        // رسالة ترحيبية
+        setTimeout(() => {
+            if (!currentImage) {
+                alert("مرحبًا! لبدء تعديل الصور، قم بتحميل صورة بالنقر على منطقة التحميل أو سحب وإفلات الصورة هناك.");
+            }
+        }, 1000);
+    </script>
+</body>
+
+</html>
